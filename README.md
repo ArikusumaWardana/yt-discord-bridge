@@ -1,45 +1,45 @@
 # YouTube-to-Discord Rich Presence
 
-Proyek minimal, ringan, dan anti-lag untuk menampilkan video YouTube yang sedang ditonton di browser sebagai status Discord Rich Presence (`Watching ...`).
+A minimal, lightweight, anti-lag project that displays the YouTube video you are watching in your browser as your Discord Rich Presence (`Watching ...`).
 
-## Arsitektur
+## Architecture
 
-- `bridge/` : Server HTTP lokal (`127.0.0.1:41235`) + Discord IPC client menggunakan Node.js 18+ bawaan (tanpa dependency eksternal).
-- `extension/` : Ekstensi browser Manifest V3 (Chrome/Edge) untuk membaca state video YouTube berbasis event, multi-tab priority, auto-off di Incognito/Private window, dan toggle 1-klik dari popup.
-- `autostart/` : Skrip dan konfigurasi autostart di latar belakang tanpa jendela terminal untuk Windows, macOS, dan Linux.
-
----
-
-## 1. Membuat Discord Application ID
-
-1. Buka [Discord Developer Portal](https://discord.com/developers/applications) lalu klik **New Application**.
-2. Beri nama aplikasi (misalnya `YouTube`) dan simpan.
-3. Salin **Application ID** (Client ID) dari halaman **General Information**.
-4. (Opsional untuk fallback thumbnail) Buka menu **Rich Presence -> Art Assets**, unggah gambar logo YouTube, dan beri nama key `youtube`.
+- `bridge/` : Local HTTP server (`127.0.0.1:41235`) + Discord IPC client built with Node.js 18+ built-in modules only (zero external dependencies).
+- `extension/` : Manifest V3 browser extension (Chrome/Edge) with event-driven video tracking, multi-tab priority, automatic pause/off in Incognito/Private windows, and a 1-click popup toggle.
+- `autostart/` : Background autostart scripts and service definitions (no terminal window) for Windows, macOS, and Linux.
 
 ---
 
-## 2. Konfigurasi & Menjalankan Bridge
+## 1. Create a Discord Application ID
 
-Salin `bridge/config.example.json` menjadi `bridge/config.json`:
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and click **New Application**.
+2. Name the application (for example, `YouTube`) and save.
+3. Copy the **Application ID** (Client ID) from the **General Information** page.
+4. *(Optional thumbnail fallback)* Open **Rich Presence -> Art Assets**, upload a YouTube icon image, and name the asset key `youtube`.
+
+---
+
+## 2. Configure & Run the Bridge
+
+Copy `bridge/config.example.json` to `bridge/config.json`:
 
 ```json
 {
-  "discordClientId": "123456789012345678",
+  "discordClientId": "YOUR_DISCORD_APPLICATION_ID",
   "host": "127.0.0.1",
   "port": 41235,
   "fallbackImageKey": "youtube"
 }
 ```
 
-Atau jalankan langsung dengan environment variable `DISCORD_CLIENT_ID`:
+Or run it directly with the `DISCORD_CLIENT_ID` environment variable:
 
 ```bash
 cd bridge
 DISCORD_CLIENT_ID=123456789012345678 node bridge.js
 ```
 
-Di Windows PowerShell:
+In Windows PowerShell:
 
 ```powershell
 cd bridge
@@ -49,24 +49,24 @@ node bridge.js
 
 ---
 
-## 3. Memasang Ekstensi Browser (Chrome / Edge)
+## 3. Install the Browser Extension (Chrome / Edge)
 
-1. Buka `chrome://extensions` (Chrome) atau `edge://extensions` (Edge).
-2. Aktifkan **Developer mode**.
-3. Klik **Load unpacked**, lalu pilih folder `extension/` dari proyek ini.
-4. Pastikan ekstensi aktif. Klik ikon ekstensi untuk mengatur:
+1. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
+2. Enable **Developer mode**.
+3. Click **Load unpacked** and select the `extension/` folder from this repository.
+4. Click the extension icon to control:
    - **Discord Status (ON/OFF)**
-   - **Hide saat pause**
-   - **Snooze 30 menit**
-   - Status koneksi **Bridge** & **Discord**
+   - **Hide saat pause** (hide presence when paused)
+   - **Snooze 30 menit** (temporarily disable for 30 minutes)
+   - **Bridge** and **Discord** connection indicators
 
-Catatan privasi: ekstensi otomatis menonaktifkan status saat jendela **Incognito / InPrivate** sedang aktif atau jika tab YouTube dibuka di jendela Incognito.
+Privacy note: the extension automatically disables Rich Presence whenever an **Incognito / InPrivate** window is focused or when a YouTube tab is opened in an Incognito window.
 
 ---
 
-## 4. Uji Endpoint Bridge dengan `curl`
+## 4. Test the Bridge Endpoint with `curl`
 
-Pastikan `bridge.js` sedang berjalan dan aplikasi Discord Desktop sudah terbuka.
+Make sure `bridge.js` is running and the Discord Desktop app is open.
 
 **Linux / macOS / Git Bash:**
 
@@ -86,7 +86,7 @@ curl -X POST http://127.0.0.1:41235/presence \
   }'
 ```
 
-**Membersihkan status:**
+**Clear status:**
 
 ```bash
 curl -X POST http://127.0.0.1:41235/presence \
@@ -100,7 +100,7 @@ curl -X POST http://127.0.0.1:41235/presence \
 curl.exe -X POST http://127.0.0.1:41235/presence -H "Content-Type: application/json" -d "{\"enabled\":true,\"videoId\":\"dQw4w9WgXcQ\",\"title\":\"Test Video YouTube\",\"currentTime\":15,\"duration\":212,\"paused\":false,\"url\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\"thumbnail\":\"https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg\"}"
 ```
 
-**Cek health:**
+**Check health:**
 
 ```bash
 curl http://127.0.0.1:41235/health
@@ -108,37 +108,37 @@ curl http://127.0.0.1:41235/health
 
 ---
 
-## 5. Autostart di Latar Belakang (Tanpa Terminal)
+## 5. Background Autostart (No Terminal Window)
 
 ### Windows (Task Scheduler + VBScript)
 
-Pastikan `bridge/config.json` sudah diisi `discordClientId`.
+Make sure `bridge/config.json` has your `discordClientId`.
 
 ```powershell
-# Pasang & jalankan sekarang (otomatis jalan saat login tanpa jendela terminal)
+# Install and start now (runs silently in the background on login)
 powershell -ExecutionPolicy Bypass -File .\autostart\windows\install-task.ps1
 
-# Cek status task, proses, dan HTTP health
+# Check scheduled task, running process, and HTTP health
 powershell -ExecutionPolicy Bypass -File .\autostart\windows\status.ps1
 
-# Hentikan proses bridge
+# Stop the bridge process
 powershell -ExecutionPolicy Bypass -File .\autostart\windows\stop.ps1
 
-# Hentikan proses sekaligus hapus Task Scheduler
+# Stop the process and remove the Scheduled Task
 powershell -ExecutionPolicy Bypass -File .\autostart\windows\stop.ps1 -Uninstall
 ```
 
 ### macOS (`launchd` LaunchAgent)
 
-1. Edit `autostart/macos/com.local.yt-discord-bridge.plist` dan ganti `/ABSOLUTE/PATH/TO/yt-discord-bridge` serta `YOUR_DISCORD_APPLICATION_ID` (dan path `node` jika memakai Homebrew `/opt/homebrew/bin/node`).
-2. Salin dan muat service:
+1. Edit `autostart/macos/com.local.yt-discord-bridge.plist` and replace `/ABSOLUTE/PATH/TO/yt-discord-bridge` and `YOUR_DISCORD_APPLICATION_ID` (update the `node` path to `/opt/homebrew/bin/node` if using Apple Silicon Homebrew).
+2. Copy and load the agent:
 
 ```bash
 cp autostart/macos/com.local.yt-discord-bridge.plist ~/Library/LaunchAgents/
 launchctl load -w ~/Library/LaunchAgents/com.local.yt-discord-bridge.plist
 ```
 
-Perintah `status` dan `stop`:
+`status` and `stop` commands:
 
 ```bash
 # Status
@@ -151,8 +151,8 @@ launchctl unload -w ~/Library/LaunchAgents/com.local.yt-discord-bridge.plist
 
 ### Linux (`systemd --user`)
 
-1. Edit `autostart/linux/yt-discord-bridge.service` dan sesuaikan path `WorkingDirectory`, `ExecStart`, dan `DISCORD_CLIENT_ID`.
-2. Pasang dan aktifkan service:
+1. Edit `autostart/linux/yt-discord-bridge.service` and update `WorkingDirectory`, `ExecStart`, and `DISCORD_CLIENT_ID`.
+2. Install and enable the service:
 
 ```bash
 mkdir -p ~/.config/systemd/user
@@ -161,7 +161,7 @@ systemctl --user daemon-reload
 systemctl --user enable --now yt-discord-bridge.service
 ```
 
-Perintah `status` dan `stop`:
+`status` and `stop` commands:
 
 ```bash
 # Status
@@ -175,7 +175,7 @@ systemctl --user stop yt-discord-bridge.service
 
 ## 6. Troubleshooting
 
-- **Bridge: Offline di popup ekstensi**: Pastikan `bridge.js` berjalan dan port `41235` tidak diblokir. Cek dengan `curl http://127.0.0.1:41235/health`.
-- **Discord: Disconnected**: Pastikan aplikasi **Discord Desktop** (bukan Discord Web) sedang berjalan di mesin yang sama. Discord IPC menggunakan named pipe (`discord-ipc-0..9`) di Windows atau socket di `/tmp` / `$XDG_RUNTIME_DIR` di macOS/Linux.
-- **Thumbnail video tidak muncul atau ditolak Discord**: Beberapa versi/kebijakan Discord RPC menolak URL gambar eksternal (`https://i.ytimg.com/...`) jika tidak diizinkan oleh client atau terkena filter aset. Bridge ini otomatis mendeteksi error aset dari IPC dan beralih ke `fallbackImageKey` (default `youtube`) yang diunggah di **Discord Developer Portal -> Rich Presence -> Art Assets**.
-- **Tombol "Watch on YouTube" tidak bisa diklik sendiri**: Di Discord, tombol RPC pada status sendiri memang tidak selalu bisa diklik oleh akun sendiri (hanya terlihat oleh pengguna lain).
+- **Bridge: Offline in the extension popup**: Verify that `bridge.js` is running and port `41235` is not blocked. Test with `curl http://127.0.0.1:41235/health`.
+- **Discord: Disconnected**: Make sure the **Discord Desktop** app (not Discord Web) is running on the same machine. Discord IPC uses named pipes (`discord-ipc-0..9`) on Windows or Unix sockets in `/tmp` / `$XDG_RUNTIME_DIR` on macOS/Linux.
+- **Video thumbnail not showing or rejected by Discord**: Some Discord client versions or policies reject external image URLs (`https://i.ytimg.com/...`). The bridge automatically detects asset errors from IPC and falls back to `fallbackImageKey` (default `youtube`), which you can upload under **Discord Developer Portal -> Rich Presence -> Art Assets**.
+- **"Watch on YouTube" button is not clickable on your own profile**: Discord intentionally prevents you from clicking your own Rich Presence buttons; they remain clickable for other users viewing your status.
