@@ -1,0 +1,6 @@
+{
+  "discordClientId": "YOUR_DISCORD_APPLICATION_ID",
+  "host": "127.0.0.1",
+  "port": 41235,
+  "fallbackImageKey": "youtube"
+}

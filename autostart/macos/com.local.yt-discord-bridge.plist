@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.local.yt-discord-bridge</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/node</string>
+    <string>/ABSOLUTE/PATH/TO/yt-discord-bridge/bridge/bridge.js</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/ABSOLUTE/PATH/TO/yt-discord-bridge/bridge</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>DISCORD_CLIENT_ID</key>
+    <string>YOUR_DISCORD_APPLICATION_ID</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>KeepAlive</key>
+  <true/>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/yt-discord-bridge.out.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/tmp/yt-discord-bridge.err.log</string>
+</dict>
+</plist>

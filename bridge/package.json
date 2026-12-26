@@ -1,0 +1,13 @@
+{
+  "name": "yt-discord-bridge",
+  "version": "1.0.0",
+  "description": "Minimal local HTTP-to-Discord IPC bridge for YouTube Rich Presence",
+  "type": "module",
+  "main": "bridge.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node bridge.js"
+  }
+}

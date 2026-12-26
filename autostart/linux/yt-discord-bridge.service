@@ -1,0 +1,14 @@
+[Unit]
+Description=YouTube to Discord Rich Presence Local Bridge
+After=graphical-session.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/yt-discord-bridge/bridge
+Environment=DISCORD_CLIENT_ID=YOUR_DISCORD_APPLICATION_ID
+ExecStart=/usr/bin/node %h/yt-discord-bridge/bridge/bridge.js
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
